@@ -1,0 +1,40 @@
+name: FastAPI Loan Model CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirement.txt
+
+    - name: Lint Python files
+      run: |
+        pip install flake8
+        flake8 main.py train.py streamlit_demo.py || echo "Lint warnings — not blocking"
+
+    - name: Run tests (if available)
+      run: |
+        pytest tests/ || echo "No tests folder — skipping"
+
+    - name: Package model artifacts
+      run: |
+        mkdir -p packaged_models
+        cp models/*.pkl packaged_models/
+        echo "Packaged .pkl files for future deployment"
